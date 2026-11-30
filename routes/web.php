@@ -7,3 +7,4 @@ Route::get('/', function () {
 });
 
 require __DIR__ . '/proveedores.php';
+require __DIR__ . '/equipos.php';
