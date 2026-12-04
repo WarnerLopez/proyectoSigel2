@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('usuarios', function (Blueprint $table) {
-            $table->increments('id');
-            $table->unsignedInteger('rol_id');
+            $table->id();
+            $table->unsignedBigInteger('rol_id');
             $table->string('nombre', 120);
             $table->string('correo', 150)->unique();
             $table->string('password_hash', 255);
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->unsignedInteger('intentos_fallidos')->default(0);
             $table->boolean('eliminado')->default(false);
             $table->timestamp('creado_en')->useCurrent();
-            $table->unsignedInteger('categoria_id')->nullable();
+            $table->unsignedBigInteger('categoria_id')->nullable();
 
             $table->foreign('rol_id')
                 ->references('id')

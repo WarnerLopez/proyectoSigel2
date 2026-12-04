@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('categorias', function (Blueprint $table) {
-            $table->increments('id');
+            $table->id();
             $table->string('nombre', 100)->unique();
             $table->unsignedInteger('dias_max_prestamo')->default(7);
             $table->boolean('eliminado')->default(false);
