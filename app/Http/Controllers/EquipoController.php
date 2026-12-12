@@ -72,7 +72,7 @@ class EquipoController extends Controller
         }
 
         return DB::table('categorias')
-            ->whereNull('eliminado_en')
+            ->where('eliminado', false)
             ->orderBy('nombre')
             ->get();
     }
