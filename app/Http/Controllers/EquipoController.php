@@ -7,12 +7,26 @@ use App\Http\Requests\CrearEquipoRequest;
 use App\Http\Requests\EditarEquipoRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Auth;
 
 class EquipoController extends Controller
 {
     public function index()
     {
-        $equipos = Equipo::orderBy('id', 'desc')
+        $usuario = Auth::user();
+
+        $consulta = Equipo::query();
+
+        if ($usuario->rol->nombre === 'operador') {
+
+            if (!$usuario->categoria || $usuario->categoria->eliminado) {
+                abort(403, 'No tiene una categoria valida asignada.');
+            }
+
+            $consulta->where('categoria_id', $usuario->categoria_id);
+        }
+
+        $equipos = $consulta->orderBy('id', 'desc')
             ->paginate(10);
 
         return view('equipos.index', compact('equipos'));
@@ -37,6 +51,19 @@ class EquipoController extends Controller
 
     public function show(Equipo $equipo)
     {
+        $usuario = Auth::user();
+
+        if ($usuario->rol->nombre === 'operador') {
+
+            if (!$usuario->categoria || $usuario->categoria->eliminado) {
+                abort(403, 'No tiene una categoria valida asignada.');
+            }
+
+            if ($equipo->categoria_id != $usuario->categoria_id) {
+                abort(403, 'No tiene permiso para consultar este equipo.');
+            }
+        }
+
         return view('equipos.detalle', compact('equipo'));
     }
 
