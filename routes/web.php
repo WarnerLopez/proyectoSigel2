@@ -22,3 +22,4 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__ . '/proveedores.php';
 require __DIR__ . '/equipos.php';
+require __DIR__ . '/usuarios.php';
