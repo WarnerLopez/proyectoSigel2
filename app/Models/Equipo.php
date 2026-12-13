@@ -25,4 +25,8 @@ class Equipo extends Model
     {
         return $this->hasMany(EquipoImagen::class, 'equipo_id');
     }
+    public function categoria()
+    {
+        return $this->belongsTo(Categoria::class, 'categoria_id');
+    }
 }

@@ -21,4 +21,9 @@ class Prestamo extends Model
     {
         return $this->hasMany(PrestamoEquipo::class, 'prestamo_id');
     }
+
+    public function usuario()
+    {
+        return $this->belongsTo(Usuario::class, 'usuario_id');
+    }
 }
