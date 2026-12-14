@@ -5,7 +5,16 @@
     <title>Dashboard - SIGEL</title>
 </head>
 <body>
-
+    @can('gestionar-usuarios')
+        <a href="{{ route('usuarios.index') }}">
+            Gestion de usuarios
+        </a>
+    @endcan
+    @can('gestionar-categorias')
+        <a href="{{ route('categorias.index') }}">
+            Gestion de categorias
+        </a>
+    @endcan
     <h1>Panel principal de SIGEL</h1>
 
     <p>Bienvenido, {{ auth()->user()->nombre }}</p>
