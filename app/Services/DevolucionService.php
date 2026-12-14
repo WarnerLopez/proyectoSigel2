@@ -35,9 +35,13 @@ class DevolucionService
             $prestamo->save();
 
             // Registrar la fecha real de devolucion
-            $prestamo->detalles()->update([
-                'fecha_devolucion' => now()
-            ]);
+            $fechaDevolucion = now();
+
+            foreach ($prestamo->detalles()->get() as $detalle) {
+
+                $detalle->fecha_devolucion = $fechaDevolucion;
+                $detalle->save();
+            }
 
             return $prestamo;
         });
