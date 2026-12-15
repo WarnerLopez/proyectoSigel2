@@ -3,14 +3,19 @@
 namespace App\Services;
 
 use DateTime;
+use DateTimeZone;
 
 class MoraService
 {
     public function calcular($fechaFin): int
     {
-        $fechaServidor = new DateTime();
+        $zonaHoraria = new DateTimeZone(
+            config('app.timezone')
+        );
 
-        $fechaFin = new DateTime($fechaFin);
+        $fechaServidor = new DateTime('now', $zonaHoraria);
+
+        $fechaFin = new DateTime($fechaFin, $zonaHoraria);
 
         $fechaServidor->setTime(0, 0, 0);
 
