@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>Reporte de reservas - SIGEL</title>
@@ -16,6 +15,12 @@
 <body>
 
     <h1>Reporte de reservas por usuario</h1>
+
+    <a href="{{ route('dashboard') }}" class="no-imprimir">
+        Regresar
+    </a>
+
+    <br><br>
 
     @if ($errors->any())
 
@@ -134,9 +139,13 @@
             Exportar CSV
         </a>
 
-        <button type="button" onclick="window.print()">
+        <a href="{{ route('reportes.reservas.imprimir', request()->only([
+            'usuario_id',
+            'fecha_inicio',
+            'fecha_fin'
+        ])) }}">
             Imprimir reporte
-        </button>
+        </a>
 
     </div>
 

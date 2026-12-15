@@ -25,6 +25,15 @@ class ReporteReservasController extends Controller
         ));
     }
 
+    public function imprimir(Request $request)
+    {
+        $this->validarFiltros($request);
+
+        $reservas = $this->obtenerReservas($request)->get();
+
+        return view('reportes.imprimir', compact('reservas'));
+    }
+
     public function exportar(Request $request)
     {
         $this->validarFiltros($request);
@@ -35,6 +44,8 @@ class ReporteReservasController extends Controller
 
             $archivo = fopen('php://output', 'w');
 
+            fwrite($archivo, "\xEF\xBB\xBF");
+
             fputcsv($archivo, [
                 'Prestamo',
                 'Usuario',
@@ -43,7 +54,7 @@ class ReporteReservasController extends Controller
                 'Fecha de inicio',
                 'Fecha prevista',
                 'Estado'
-            ]);
+            ], ';');
 
             foreach ($reservas->cursor() as $reserva) {
 
@@ -55,7 +66,7 @@ class ReporteReservasController extends Controller
                     $reserva->fecha_inicio,
                     $reserva->fecha_fin_prevista,
                     $reserva->estado
-                ]);
+                ], ';');
             }
 
             fclose($archivo);
@@ -78,10 +89,22 @@ class ReporteReservasController extends Controller
 
     private function validarFiltros(Request $request)
     {
-        $request->validate([
+        $reglas = [
             'usuario_id' => 'nullable|integer|exists:usuarios,id',
-            'fecha_inicio' => 'nullable|date',
-            'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio'
+            'fecha_inicio' => 'nullable|date_format:Y-m-d',
+            'fecha_fin' => 'nullable|date_format:Y-m-d'
+        ];
+
+        if ($request->filled('fecha_inicio')) {
+            $reglas['fecha_fin'] .= '|after_or_equal:fecha_inicio';
+        }
+
+        $request->validate($reglas, [
+            'usuario_id.exists' => 'El usuario seleccionado no existe.',
+            'usuario_id.integer' => 'El usuario seleccionado no es valido.',
+            'fecha_inicio.date_format' => 'La fecha inicial no es valida.',
+            'fecha_fin.date_format' => 'La fecha final no es valida.',
+            'fecha_fin.after_or_equal' => 'La fecha final no puede ser anterior a la fecha inicial.'
         ]);
     }
 

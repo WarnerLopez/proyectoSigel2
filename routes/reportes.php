@@ -14,4 +14,8 @@ Route::middleware(['auth', 'can:consultar-reporte-reservas'])
             [ReporteReservasController::class, 'exportar'])
             ->name('reportes.reservas.csv');
 
+        Route::get('/reportes/reservas/imprimir',
+            [ReporteReservasController::class, 'imprimir'])
+            ->name('reportes.reservas.imprimir');
+
     });
