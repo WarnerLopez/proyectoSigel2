@@ -77,6 +77,14 @@
         </p>
     @endcan
 
+    @can('consultar-reportes')
+        <p>
+            <a href="{{ route('reportes.uso') }}">
+                Reporte de dispositivos de mayor uso
+            </a>
+        </p>
+    @endcan
+
     <br>
 
     <form action="{{ route('logout') }}" method="POST">
