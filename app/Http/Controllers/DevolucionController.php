@@ -28,7 +28,7 @@ class DevolucionController extends Controller
                 });
             })
             ->orderBy('id', 'desc')
-            ->paginate(10);
+            ->paginate(request()->attributes->get('por_pagina', 10));
 
         return view('devoluciones.index', compact('prestamos'));
     }

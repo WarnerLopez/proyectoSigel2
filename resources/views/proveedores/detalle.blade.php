@@ -1,31 +1,92 @@
-<!DOCTYPE html>
-<head>
-    <meta charset="UTF-8">
-    <title>Detalle del proveedor - SIGEL</title>
-</head>
-<body>
+
+@extends('layouts.app')
+
+@section('titulo', 'Detalle del proveedor - SIGEL')
+
+@section('contenido')
+
+<div class="encabezado">
 
     <h1>Detalle del proveedor</h1>
 
-    <p>ID: {{ $proveedor->id }}</p>
+    <p class="text-muted">
+        Consulte la información del proveedor seleccionado.
+    </p>
 
-    <p>Nombre: {{ $proveedor->nombre }}</p>
+</div>
 
-    <p>Telefono: {{ $proveedor->telefono }}</p>
+<div class="mb-3">
 
-    <p>Correo: {{ $proveedor->correo }}</p>
-
-    <p>Direccion: {{ $proveedor->direccion }}</p>
-
-    <p>Informacion general: {{ $proveedor->informacion_general }}</p>
-
-    <a href="{{ route('proveedores.edit', $proveedor->id) }}">
-        Editar
-    </a>
-
-    <a href="{{ route('proveedores.index') }}">
+    <a href="{{ route('proveedores.index') }}"
+       class="btn btn-secondary">
         Regresar
     </a>
 
-</body>
-</html>
+    <a href="{{ route('proveedores.edit', $proveedor->id) }}"
+       class="btn btn-warning">
+        Editar proveedor
+    </a>
+
+</div>
+
+<div class="card shadow-sm">
+
+    <div class="card-header">
+
+        <strong>Información del proveedor</strong>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-6">
+
+                <p>
+                    <strong>ID:</strong>
+                    {{ $proveedor->id }}
+                </p>
+
+                <p>
+                    <strong>Nombre:</strong>
+                    {{ $proveedor->nombre }}
+                </p>
+
+                <p>
+                    <strong>Teléfono:</strong>
+                    {{ $proveedor->telefono ?? 'No registrado' }}
+                </p>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <p>
+                    <strong>Correo electrónico:</strong>
+                    {{ $proveedor->correo ?? 'No registrado' }}
+                </p>
+
+                <p>
+                    <strong>Dirección:</strong>
+                    {{ $proveedor->direccion ?? 'No registrada' }}
+                </p>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <h5>Información general</h5>
+
+        <p>
+            {{ $proveedor->informacion_general ?? 'Sin información adicional' }}
+        </p>
+
+    </div>
+
+</div>
+
+@endsection
+

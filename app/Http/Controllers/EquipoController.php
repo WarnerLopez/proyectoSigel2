@@ -29,7 +29,7 @@ class EquipoController extends Controller
         }
 
         $equipos = $consulta->orderBy('id', 'desc')
-            ->paginate(10);
+            ->paginate(request()->attributes->get('por_pagina', 10));
 
         return view('equipos.index', compact('equipos'));
     }

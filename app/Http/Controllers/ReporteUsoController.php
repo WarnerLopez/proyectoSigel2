@@ -12,7 +12,7 @@ class ReporteUsoController extends Controller
         $this->validarFiltros($request);
 
         $equipos = $this->obtenerEquipos($request)
-            ->paginate(10)
+            ->paginate(request()->attributes->get('por_pagina', 10))
             ->withQueryString();
 
         return view('reportes.uso', compact('equipos'));

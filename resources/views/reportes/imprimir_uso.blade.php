@@ -1,96 +1,167 @@
+
 <!DOCTYPE html>
+<html lang="es">
+
 <head>
+
     <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Imprimir reporte de mayor uso - SIGEL</title>
 
+    <link rel="stylesheet"
+          href="{{ asset('css/bootstrap.min.css') }}">
+
     <style>
+
         body {
             font-family: Arial, sans-serif;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            border: 1px solid black;
-            padding: 8px;
-            text-align: left;
+            background-color: white;
         }
 
         @media print {
+
             .no-imprimir {
                 display: none;
             }
+
+            .container {
+                max-width: 100%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
         }
+
     </style>
 
 </head>
+
 <body>
 
-    <h1>SIGEL</h1>
+    <div class="container py-4">
 
-    <h2>Reporte de dispositivos de mayor uso</h2>
+        <div class="text-center mb-4">
 
-    <p>Fecha de impresion: {{ now()->format('d/m/Y H:i') }}</p>
+            <h1>SIGEL</h1>
 
-    <p>Fecha inicial: {{ request('fecha_inicio') ?: 'Sin limite' }}</p>
+            <p>Sistema de Gestión de Préstamos de Equipos</p>
 
-    <p>Fecha final: {{ request('fecha_fin') ?: 'Sin limite' }}</p>
+            <h3>Reporte de dispositivos de mayor uso</h3>
 
-    <table>
+        </div>
 
-        <thead>
-            <tr>
-                <th>Codigo</th>
-                <th>Equipo</th>
-                <th>Categoria</th>
-                <th>Cantidad de solicitudes</th>
-            </tr>
-        </thead>
+        <hr>
 
-        <tbody>
+        <p>
 
-            @forelse ($equipos as $equipo)
+            <strong>Fecha de impresión:</strong>
+            {{ now()->format('d/m/Y H:i') }}
+
+        </p>
+
+        <p>
+
+            <strong>Fecha inicial:</strong>
+            {{ request('fecha_inicio') ?: 'Sin límite' }}
+
+        </p>
+
+        <p>
+
+            <strong>Fecha final:</strong>
+            {{ request('fecha_fin') ?: 'Sin límite' }}
+
+        </p>
+
+        <table class="table table-bordered">
+
+            <thead class="table-light">
 
                 <tr>
-                    <td>{{ $equipo->codigo }}</td>
-                    <td>{{ $equipo->nombre }}</td>
-                    <td>{{ $equipo->categoria }}</td>
-                    <td>{{ $equipo->cantidad }}</td>
+                    <th>Código</th>
+                    <th>Equipo</th>
+                    <th>Categoría</th>
+                    <th>Cantidad de solicitudes</th>
                 </tr>
 
-            @empty
+            </thead>
 
-                <tr>
-                    <td colspan="4">
-                        No se encontraron solicitudes.
-                    </td>
-                </tr>
+            <tbody>
 
-            @endforelse
+                @forelse ($equipos as $equipo)
 
-        </tbody>
+                    <tr>
 
-    </table>
+                        <td>{{ $equipo->codigo }}</td>
 
-    <p>Total de equipos: {{ $equipos->count() }}</p>
+                        <td>{{ $equipo->nombre }}</td>
 
-    <div class="no-imprimir">
+                        <td>{{ $equipo->categoria }}</td>
 
-        <button type="button" onclick="window.print()">
-            Imprimir
-        </button>
+                        <td class="text-center">
+                            {{ $equipo->cantidad }}
+                        </td>
 
-        <a href="{{ route('reportes.uso', request()->only([
-            'fecha_inicio',
-            'fecha_fin'
-        ])) }}">
-            Regresar
-        </a>
+                    </tr>
+
+                @empty
+
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            No se encontraron solicitudes.
+                        </td>
+                    </tr>
+
+                @endforelse
+
+            </tbody>
+
+        </table>
+
+        <p>
+
+            <strong>Total de equipos:</strong>
+            {{ $equipos->count() }}
+
+        </p>
+
+        <hr>
+
+        <p class="text-center text-muted small">
+
+            SIGEL v2 - Universidad Técnica Nacional
+
+        </p>
+
+        <div class="no-imprimir mt-4">
+
+            <button type="button"
+                    class="btn btn-primary"
+                    onclick="window.print()">
+
+                Imprimir
+
+            </button>
+
+            <a href="{{ route('reportes.uso', request()->only([
+                'fecha_inicio',
+                'fecha_fin'
+            ])) }}"
+               class="btn btn-secondary">
+
+                Regresar
+
+            </a>
+
+        </div>
 
     </div>
 
 </body>
+
 </html>

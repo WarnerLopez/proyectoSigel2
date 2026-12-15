@@ -30,7 +30,7 @@ class PrestamoController extends Controller
                 });
         }
 
-        $prestamos = $consulta->orderByDesc('id')->paginate(10);
+        $prestamos = $consulta->orderByDesc('id')->paginate(request()->attributes->get('por_pagina', 10));
 
         return view('prestamos.index', compact('prestamos'));
     }

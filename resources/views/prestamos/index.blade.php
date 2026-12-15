@@ -1,65 +1,167 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Gestión de préstamos</title>
-</head>
-<body>
+
+@extends('layouts.app')
+
+@section('titulo', 'Gestion de prestamos - SIGEL')
+
+@section('contenido')
+
+<div class="encabezado">
 
     <h1>Gestión de préstamos</h1>
 
-    <a href="{{ route('dashboard') }}">Volver al menú</a>
-    <a href="{{ route('prestamos.create') }}">Nuevo préstamo</a>
+    <p class="text-muted">
+        Consulta y administración de préstamos de equipos.
+    </p>
 
-    @if(session('mensaje'))
-        <p>{{ session('mensaje') }}</p>
-    @endif
+</div>
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Usuario</th>
-                <th>Equipos</th>
-                <th>Fecha de inicio</th>
-                <th>Fecha final prevista</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
+@if (session('mensaje'))
 
-        <tbody>
-            @forelse($prestamos as $prestamo)
-                <tr>
-                    <td>{{ $prestamo->id }}</td>
-                    <td>{{ $prestamo->usuario->nombre }}</td>
+    <div class="alert alert-success">
+        {{ session('mensaje') }}
+    </div>
 
-                    <td>
-                        @foreach($prestamo->detalles as $detalle)
-                            {{ $detalle->equipo->nombre ?? 'Equipo eliminado' }}
-                            <br>
-                        @endforeach
-                    </td>
+@endif
 
-                    <td>{{ $prestamo->fecha_inicio }}</td>
-                    <td>{{ $prestamo->fecha_fin_prevista }}</td>
-                    <td>{{ $prestamo->estado }}</td>
+<div class="mb-3">
 
-                    <td>
-                        <a href="{{ route('prestamos.show', $prestamo) }}">
-                            Ver detalle
-                        </a>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="7">No hay préstamos registrados.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+    <a href="{{ route('dashboard') }}"
+       class="btn btn-secondary">
+        Regresar
+    </a>
 
-    {{ $prestamos->links() }}
+    <a href="{{ route('prestamos.create') }}"
+       class="btn btn-primary">
+        Nuevo préstamo
+    </a>
 
-</body>
-</html>
+</div>
+
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        <x-preferencias-paginacion />
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Equipos</th>
+                        <th>Fecha de inicio</th>
+                        <th>Fecha final prevista</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @forelse ($prestamos as $prestamo)
+
+                        <tr>
+
+                            <td>{{ $prestamo->id }}</td>
+
+                            <td>{{ $prestamo->usuario->nombre }}</td>
+
+                            <td>
+
+                                @foreach ($prestamo->detalles as $detalle)
+
+                                    {{ $detalle->equipo->nombre ?? 'Equipo eliminado' }}
+
+                                    <br>
+
+                                @endforeach
+
+                            </td>
+
+                            <td>{{ $prestamo->fecha_inicio }}</td>
+
+                            <td>{{ $prestamo->fecha_fin_prevista }}</td>
+
+                            <td>
+
+                                @if ($prestamo->estado === 'solicitado')
+
+                                    <span class="badge bg-secondary">
+                                        Solicitado
+                                    </span>
+
+                                @elseif ($prestamo->estado === 'aprobado')
+
+                                    <span class="badge bg-primary">
+                                        Aprobado
+                                    </span>
+
+                                @elseif ($prestamo->estado === 'entregado')
+
+                                    <span class="badge bg-warning text-dark">
+                                        Entregado
+                                    </span>
+
+                                @elseif ($prestamo->estado === 'devuelto')
+
+                                    <span class="badge bg-success">
+                                        Devuelto
+                                    </span>
+
+                                @elseif ($prestamo->estado === 'cancelado')
+
+                                    <span class="badge bg-danger">
+                                        Cancelado
+                                    </span>
+
+                                @else
+
+                                    {{ $prestamo->estado }}
+
+                                @endif
+
+                            </td>
+
+                            <td>
+
+                                <a href="{{ route('prestamos.show', $prestamo) }}"
+                                   class="btn btn-info btn-sm">
+                                    Ver detalle
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                No hay préstamos registrados.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="text-muted">
+            Total de préstamos: {{ $prestamos->total() }}
+        </p>
+
+        {{ $prestamos->links('pagination::bootstrap-5') }}
+
+    </div>
+
+</div>
+
+@endsection

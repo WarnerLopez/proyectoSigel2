@@ -1,107 +1,201 @@
-<!DOCTYPE html>
-<head>
-    <meta charset="UTF-8">
-    <title>Reporte de dispositivos de mayor uso - SIGEL</title>
-</head>
-<body>
+
+@extends('layouts.app')
+
+@section('titulo', 'Reporte de mayor uso - SIGEL')
+
+@section('contenido')
+
+<div class="encabezado">
 
     <h1>Reporte de dispositivos de mayor uso</h1>
 
-    <a href="{{ route('dashboard') }}">Regresar</a>
+    <p class="text-muted">
+        Consulte los equipos con mayor cantidad de solicitudes.
+    </p>
 
-    <br><br>
+</div>
 
-    @if ($errors->any())
+<a href="{{ route('dashboard') }}"
+   class="btn btn-secondary mb-3">
+    Regresar
+</a>
 
-        <ul style="color: red;">
+@if ($errors->any())
+
+    <div class="alert alert-danger">
+
+        <ul class="mb-0">
+
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
+
         </ul>
 
-    @endif
+    </div>
 
-    <form action="{{ route('reportes.uso') }}" method="GET">
+@endif
 
-        <label>Fecha inicial:</label>
+<div class="card shadow-sm mb-4">
 
-        <input type="date" name="fecha_inicio"
-               value="{{ request('fecha_inicio') }}">
+    <div class="card-header">
+        <strong>Filtros de búsqueda</strong>
+    </div>
 
-        <br><br>
+    <div class="card-body">
 
-        <label>Fecha final:</label>
+        <form action="{{ route('reportes.uso') }}"
+              method="GET"
+              class="row g-3 align-items-end">
 
-        <input type="date" name="fecha_fin"
-               value="{{ request('fecha_fin') }}">
+            <div class="col-md-4">
 
-        <br><br>
+                <label for="fecha_inicio" class="form-label">
+                    Fecha inicial
+                </label>
 
-        <button type="submit">Buscar</button>
+                <input type="date"
+                       name="fecha_inicio"
+                       id="fecha_inicio"
+                       class="form-control"
+                       value="{{ request('fecha_inicio') }}">
 
-        <a href="{{ route('reportes.uso') }}">
-            Limpiar filtros
-        </a>
+            </div>
 
-    </form>
+            <div class="col-md-4">
 
-    <br>
+                <label for="fecha_fin" class="form-label">
+                    Fecha final
+                </label>
 
-    <table border="1" cellpadding="8">
+                <input type="date"
+                       name="fecha_fin"
+                       id="fecha_fin"
+                       class="form-control"
+                       value="{{ request('fecha_fin') }}">
 
-        <thead>
-            <tr>
-                <th>Codigo</th>
-                <th>Equipo</th>
-                <th>Categoria</th>
-                <th>Cantidad de solicitudes</th>
-            </tr>
-        </thead>
+            </div>
 
-        <tbody>
+            <div class="col-auto">
 
-            @forelse ($equipos as $equipo)
+                <button type="submit" class="btn btn-primary">
+                    Buscar
+                </button>
 
-                <tr>
-                    <td>{{ $equipo->codigo }}</td>
-                    <td>{{ $equipo->nombre }}</td>
-                    <td>{{ $equipo->categoria }}</td>
-                    <td>{{ $equipo->cantidad }}</td>
-                </tr>
+                <a href="{{ route('reportes.uso') }}"
+                   class="btn btn-outline-secondary">
 
-            @empty
+                    Limpiar filtros
 
-                <tr>
-                    <td colspan="4">
-                        No se encontraron solicitudes.
-                    </td>
-                </tr>
+                </a>
 
-            @endforelse
+            </div>
 
-        </tbody>
+        </form>
 
-    </table>
+    </div>
 
-    <p>Total de equipos: {{ $equipos->total() }}</p>
+</div>
 
-    {{ $equipos->links() }}
+<div class="card shadow-sm">
 
-    <br><br>
+    <div class="card-header">
+        <strong>Resultados del reporte</strong>
+    </div>
 
-    <a href="{{ route('reportes.uso.csv', request()->only([
-        'fecha_inicio',
-        'fecha_fin'
-    ])) }}">
-        Exportar CSV
-    </a>
+    <div class="card-body">
 
-    <a href="{{ route('reportes.uso.imprimir', request()->only([
-        'fecha_inicio',
-        'fecha_fin'
-    ])) }}">
-        Imprimir reporte
-    </a>
+        <x-preferencias-paginacion />
 
-</body>
-</html>
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>Código</th>
+                        <th>Equipo</th>
+                        <th>Categoría</th>
+                        <th>Cantidad de solicitudes</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @forelse ($equipos as $equipo)
+
+                        <tr>
+
+                            <td>{{ $equipo->codigo }}</td>
+
+                            <td>{{ $equipo->nombre }}</td>
+
+                            <td>{{ $equipo->categoria }}</td>
+
+                            <td class="text-center">
+
+                                <span class="badge bg-primary">
+
+                                    {{ $equipo->cantidad }}
+
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="4" class="text-center">
+                                No se encontraron solicitudes.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="text-muted">
+            Total de equipos: {{ $equipos->total() }}
+        </p>
+
+        {{ $equipos->links('pagination::bootstrap-5') }}
+
+        <hr>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{{ route('reportes.uso.csv', request()->only([
+                'fecha_inicio',
+                'fecha_fin'
+            ])) }}"
+               class="btn btn-success">
+
+                Exportar CSV
+
+            </a>
+
+            <a href="{{ route('reportes.uso.imprimir', request()->only([
+                'fecha_inicio',
+                'fecha_fin'
+            ])) }}"
+               class="btn btn-dark">
+
+                Imprimir reporte
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+@endsection

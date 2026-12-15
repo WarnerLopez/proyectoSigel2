@@ -16,7 +16,7 @@ class ReporteReservasController extends Controller
             ->get(['id', 'nombre']);
 
         $reservas = $this->obtenerReservas($request)
-            ->paginate(10)
+            ->paginate(request()->attributes->get('por_pagina', 10))
             ->withQueryString();
 
         return view('reportes.reservas', compact(

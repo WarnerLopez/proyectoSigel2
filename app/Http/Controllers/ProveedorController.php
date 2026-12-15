@@ -12,7 +12,7 @@ class ProveedorController extends Controller
     public function index()
     {
         $proveedores = Proveedor::orderBy('id', 'desc')
-            ->paginate(10);
+            ->paginate(request()->attributes->get('por_pagina', 10));
 
         return view('proveedores.index', compact('proveedores'));
     }

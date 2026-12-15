@@ -1,78 +1,135 @@
-<!DOCTYPE html>
-<head>
-    <meta charset="UTF-8">
-    <title>Devoluciones - SIGEL</title>
-</head>
-<body>
 
-    <h1>Devoluciones de prestamos</h1>
+@extends('layouts.app')
 
-    <a href="{{ route('dashboard') }}">Regresar</a>
+@section('titulo', 'Devoluciones - SIGEL')
 
-    <br><br>
+@section('contenido')
 
-    @if (session('mensaje'))
-        <p style="color: green;">
-            {{ session('mensaje') }}
-        </p>
-    @endif
+<div class="encabezado">
 
-    @if ($errors->any())
-        <ul style="color: red;">
+    <h1>Devoluciones de préstamos</h1>
+
+    <p class="text-muted">
+        Consulte los préstamos pendientes de devolución.
+    </p>
+
+</div>
+
+<a href="{{ route('dashboard') }}"
+   class="btn btn-secondary mb-3">
+    Regresar
+</a>
+
+@if (session('mensaje'))
+
+    <div class="alert alert-success">
+        {{ session('mensaje') }}
+    </div>
+
+@endif
+
+@if ($errors->any())
+
+    <div class="alert alert-danger">
+
+        <ul class="mb-0">
+
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
+
         </ul>
-    @endif
 
-    <table border="1" cellpadding="8">
+    </div>
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Usuario</th>
-                <th>Fecha de inicio</th>
-                <th>Fecha prevista</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
+@endif
 
-        <tbody>
+<div class="card shadow-sm">
 
-            @forelse ($prestamos as $prestamo)
+    <div class="card-body">
 
-                <tr>
-                    <td>{{ $prestamo->id }}</td>
-                    <td>{{ $prestamo->usuario->nombre ?? 'Sin usuario' }}</td>
-                    <td>{{ $prestamo->fecha_inicio }}</td>
-                    <td>{{ $prestamo->fecha_fin_prevista }}</td>
-                    <td>{{ $prestamo->estado }}</td>
+        <x-preferencias-paginacion />
 
-                    <td>
-                        <a href="{{ route('devoluciones.show', $prestamo->id) }}">
-                            Ver detalle
-                        </a>
-                    </td>
-                </tr>
+        <div class="table-responsive">
 
-            @empty
+            <table class="table table-bordered table-striped table-hover">
 
-                <tr>
-                    <td colspan="6">
-                        No hay prestamos pendientes de devolucion.
-                    </td>
-                </tr>
+                <thead class="table-dark">
 
-            @endforelse
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Fecha de inicio</th>
+                        <th>Fecha prevista</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
 
-        </tbody>
+                </thead>
 
-    </table>
+                <tbody>
 
-    <br>
+                    @forelse ($prestamos as $prestamo)
 
-    {{ $prestamos->links() }}
+                        <tr>
 
-</body>
-</html>
+                            <td>{{ $prestamo->id }}</td>
+
+                            <td>
+                                {{ $prestamo->usuario->nombre ?? 'Sin usuario' }}
+                            </td>
+
+                            <td>{{ $prestamo->fecha_inicio }}</td>
+
+                            <td>{{ $prestamo->fecha_fin_prevista }}</td>
+
+                            <td>
+
+                                <span class="badge bg-warning text-dark">
+                                    {{ ucfirst($prestamo->estado) }}
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a href="{{ route('devoluciones.show', $prestamo->id) }}"
+                                   class="btn btn-info btn-sm">
+                                    Ver detalle
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+
+                            <td colspan="6" class="text-center">
+
+                                No hay préstamos pendientes de devolución.
+
+                            </td>
+
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="text-muted">
+            Total de préstamos pendientes: {{ $prestamos->total() }}
+        </p>
+
+        {{ $prestamos->links('pagination::bootstrap-5') }}
+
+    </div>
+
+</div>
+
+@endsection

@@ -1,107 +1,195 @@
-<!DOCTYPE html>
-<head>
-    <meta charset="UTF-8">
-    <title>Editar equipo - SIGEL</title>
-</head>
-<body>
+
+@extends('layouts.app')
+
+@section('titulo', 'Editar equipo - SIGEL')
+
+@section('contenido')
+
+<div class="encabezado">
 
     <h1>Editar equipo</h1>
 
-    <a href="{{ route('equipos.index') }}">Regresar</a>
+    <p class="text-muted">
+        Modifique la información del equipo seleccionado.
+    </p>
 
-    <br><br>
+</div>
 
-    @if ($errors->any())
-        <ul style="color: red;">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    @endif
+<a href="{{ route('equipos.index') }}"
+   class="btn btn-secondary mb-3">
 
-    @if ($categorias->isEmpty())
-        <p style="color: red;">
-            No hay categorias disponibles.
-        </p>
-    @endif
+    Regresar
 
-    <form action="{{ route('equipos.update', $equipo->id) }}"
-          method="POST">
+</a>
 
-        @csrf
-        @method('PUT')
+<div class="row">
 
-        <label>Codigo:</label><br>
-        <input type="text" name="codigo"
-               value="{{ old('codigo', $equipo->codigo) }}"
-               maxlength="50" required>
+    <div class="col-md-8 col-lg-6">
 
-        <br><br>
+        <div class="card shadow-sm">
 
-        <label>Nombre:</label><br>
-        <input type="text" name="nombre"
-               value="{{ old('nombre', $equipo->nombre) }}"
-               maxlength="100" required>
+            <div class="card-body">
 
-        <br><br>
+                @if ($errors->any())
 
-        <label>Categoria:</label><br>
+                    <div class="alert alert-danger">
 
-        <select name="categoria_id" required>
+                        <ul class="mb-0">
 
-            <option value="">Seleccione una categoria</option>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
 
-            @foreach ($categorias as $categoria)
+                        </ul>
 
-                <option value="{{ $categoria->id }}"
-                    @selected(old('categoria_id', $equipo->categoria_id) == $categoria->id)>
+                    </div>
 
-                    {{ $categoria->nombre }}
+                @endif
 
-                </option>
+                @if ($categorias->isEmpty())
 
-            @endforeach
+                    <div class="alert alert-warning">
+                        No hay categorías disponibles.
+                    </div>
 
-        </select>
+                @endif
 
-        <br><br>
+                <form action="{{ route('equipos.update', $equipo->id) }}"
+                      method="POST">
 
-        <label>Estado:</label><br>
+                    @csrf
+                    @method('PUT')
 
-        <select name="estado" required>
+                    <div class="mb-3">
 
-            <option value="disponible"
-                @selected(old('estado', $equipo->estado) == 'disponible')>
-                Disponible
-            </option>
+                        <label for="codigo" class="form-label">
+                            Código
+                        </label>
 
-            <option value="mantenimiento"
-                @selected(old('estado', $equipo->estado) == 'mantenimiento')>
-                Mantenimiento
-            </option>
+                        <input type="text"
+                               id="codigo"
+                               name="codigo"
+                               class="form-control"
+                               value="{{ old('codigo', $equipo->codigo) }}"
+                               maxlength="50"
+                               required>
 
-            <option value="fuera_servicio"
-                @selected(old('estado', $equipo->estado) == 'fuera_servicio')>
-                Fuera de servicio
-            </option>
+                    </div>
 
-        </select>
+                    <div class="mb-3">
 
-        <br><br>
+                        <label for="nombre" class="form-label">
+                            Nombre
+                        </label>
 
-        <label>Version:</label><br>
-        <input type="text" name="version"
-               value="{{ old('version', $equipo->version) }}"
-               maxlength="50">
+                        <input type="text"
+                               id="nombre"
+                               name="nombre"
+                               class="form-control"
+                               value="{{ old('nombre', $equipo->nombre) }}"
+                               maxlength="100"
+                               required>
 
-        <br><br>
+                    </div>
 
-        <button type="submit"
-                @disabled($categorias->isEmpty())>
-            Guardar cambios
-        </button>
+                    <div class="mb-3">
 
-    </form>
+                        <label for="categoria_id" class="form-label">
+                            Categoría
+                        </label>
 
-</body>
-</html>
+                        <select name="categoria_id"
+                                id="categoria_id"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Seleccione una categoría
+                            </option>
+
+                            @foreach ($categorias as $categoria)
+
+                                <option value="{{ $categoria->id }}"
+                                    @selected(old('categoria_id', $equipo->categoria_id) == $categoria->id)>
+
+                                    {{ $categoria->nombre }}
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="estado" class="form-label">
+                            Estado
+                        </label>
+
+                        <select name="estado"
+                                id="estado"
+                                class="form-select"
+                                required>
+
+                            <option value="disponible"
+                                @selected(old('estado', $equipo->estado) == 'disponible')>
+                                Disponible
+                            </option>
+
+                            <option value="mantenimiento"
+                                @selected(old('estado', $equipo->estado) == 'mantenimiento')>
+                                Mantenimiento
+                            </option>
+
+                            <option value="fuera_servicio"
+                                @selected(old('estado', $equipo->estado) == 'fuera_servicio')>
+                                Fuera de servicio
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="version" class="form-label">
+                            Versión
+                        </label>
+
+                        <input type="text"
+                               id="version"
+                               name="version"
+                               class="form-control"
+                               value="{{ old('version', $equipo->version) }}"
+                               maxlength="50">
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            @disabled($categorias->isEmpty())>
+
+                        Guardar cambios
+
+                    </button>
+
+                    <a href="{{ route('equipos.index') }}"
+                       class="btn btn-outline-secondary">
+
+                        Cancelar
+
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@endsection
