@@ -24,3 +24,4 @@ require __DIR__ . '/proveedores.php';
 require __DIR__ . '/equipos.php';
 require __DIR__ . '/usuarios.php';
 require __DIR__ . '/categorias.php';
+require __DIR__ . '/imagenes.php';
