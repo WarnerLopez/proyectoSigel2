@@ -15,7 +15,14 @@
             Gestion de categorias
         </a>
     @endcan
+    
+    @can('gestionar-prestamos')
+    <a href="{{ route('prestamos.index') }}">
+        Gestion de prestamos
+    </a>
+@endcan
     <h1>Panel principal de SIGEL</h1>
+
 
     <p>Bienvenido, {{ auth()->user()->nombre }}</p>
 
