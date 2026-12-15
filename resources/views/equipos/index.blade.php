@@ -13,9 +13,23 @@
         </p>
     @endif
 
-    <a href="{{ route('equipos.create') }}">
-        Registrar equipo
-    </a>
+    @if ($errors->any())
+        <ul style="color: red;">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    @endif
+
+    <a href="{{ route('dashboard') }}">Regresar</a>
+
+    @can('gestionar-equipos')
+
+        <a href="{{ route('equipos.create') }}">
+            Registrar equipo
+        </a>
+
+    @endcan
 
     <br><br>
 
@@ -33,46 +47,58 @@
         </thead>
 
         <tbody>
+
             @forelse ($equipos as $equipo)
+
                 <tr>
                     <td>{{ $equipo->id }}</td>
                     <td>{{ $equipo->codigo }}</td>
                     <td>{{ $equipo->nombre }}</td>
-                    <td>{{ $equipo->categoria_id }}</td>
+                    <td>{{ $equipo->categoria->nombre ?? 'Sin categoria' }}</td>
                     <td>{{ $equipo->estado }}</td>
                     <td>{{ $equipo->version }}</td>
 
                     <td>
+
                         <a href="{{ route('equipos.show', $equipo->id) }}">
                             Ver
                         </a>
 
-                        <a href="{{ route('equipos.edit', $equipo->id) }}">
-                            Editar
-                        </a>
+                        @can('gestionar-equipos')
 
-                        <form action="{{ route('equipos.destroy', $equipo->id) }}"
-                              method="POST"
-                              style="display: inline;">
+                            <a href="{{ route('equipos.edit', $equipo->id) }}">
+                                Editar
+                            </a>
 
-                            @csrf
-                            @method('DELETE')
+                            <form action="{{ route('equipos.destroy', $equipo->id) }}"
+                                  method="POST"
+                                  style="display: inline;">
 
-                            <button type="submit"
-                                onclick="return confirm('Desea eliminar este equipo?')">
-                                Eliminar
-                            </button>
+                                @csrf
+                                @method('DELETE')
 
-                        </form>
+                                <button type="submit"
+                                    onclick="return confirm('Desea eliminar este equipo?')">
+                                    Eliminar
+                                </button>
+
+                            </form>
+
+                        @endcan
+
                     </td>
                 </tr>
+
             @empty
+
                 <tr>
                     <td colspan="7">
                         No hay equipos registrados.
                     </td>
                 </tr>
+
             @endforelse
+
         </tbody>
     </table>
 

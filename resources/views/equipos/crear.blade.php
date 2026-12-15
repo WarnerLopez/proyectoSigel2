@@ -31,13 +31,15 @@
 
         <label>Codigo:</label><br>
         <input type="text" name="codigo"
-               value="{{ old('codigo') }}" required>
+               value="{{ old('codigo') }}"
+               maxlength="50" required>
 
         <br><br>
 
         <label>Nombre:</label><br>
         <input type="text" name="nombre"
-               value="{{ old('nombre') }}" required>
+               value="{{ old('nombre') }}"
+               maxlength="100" required>
 
         <br><br>
 
@@ -63,15 +65,32 @@
         <br><br>
 
         <label>Estado:</label><br>
-        <input type="text" name="estado"
-                value="{{ old('estado', 'disponible') }}"
-                maxlength="30" required>
+
+        <select name="estado" required>
+
+            <option value="disponible"
+                @selected(old('estado', 'disponible') == 'disponible')>
+                Disponible
+            </option>
+
+            <option value="mantenimiento"
+                @selected(old('estado') == 'mantenimiento')>
+                Mantenimiento
+            </option>
+
+            <option value="fuera_servicio"
+                @selected(old('estado') == 'fuera_servicio')>
+                Fuera de servicio
+            </option>
+
+        </select>
 
         <br><br>
 
         <label>Version:</label><br>
         <input type="text" name="version"
-               value="{{ old('version') }}">
+               value="{{ old('version') }}"
+               maxlength="50">
 
         <br><br>
 

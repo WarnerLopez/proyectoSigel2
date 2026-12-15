@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Equipo;
+use App\Models\Categoria;
+use App\Models\Prestamo;
 use App\Http\Requests\CrearEquipoRequest;
 use App\Http\Requests\EditarEquipoRequest;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class EquipoController extends Controller
 {
@@ -15,7 +17,7 @@ class EquipoController extends Controller
     {
         $usuario = Auth::user();
 
-        $consulta = Equipo::query();
+        $consulta = Equipo::with('categoria');
 
         if ($usuario->rol->nombre === 'operador') {
 
@@ -41,9 +43,10 @@ class EquipoController extends Controller
 
     public function store(CrearEquipoRequest $request)
     {
-        $this->validarCategoria($request->categoria_id);
+        DB::transaction(function () use ($request) {
 
-        Equipo::create($request->validated());
+            Equipo::create($request->validated());
+        });
 
         return redirect()->route('equipos.index')
             ->with('mensaje', 'Equipo registrado correctamente.');
@@ -64,6 +67,8 @@ class EquipoController extends Controller
             }
         }
 
+        $equipo->load(['categoria', 'imagenes']);
+
         return view('equipos.detalle', compact('equipo'));
     }
 
@@ -76,9 +81,25 @@ class EquipoController extends Controller
 
     public function update(EditarEquipoRequest $request, Equipo $equipo)
     {
-        $this->validarCategoria($request->categoria_id);
+        DB::transaction(function () use ($request, $equipo) {
 
-        $equipo->update($request->validated());
+            $equipo = Equipo::lockForUpdate()
+                ->findOrFail($equipo->id);
+
+            if (
+                $equipo->categoria_id != $request->categoria_id ||
+                $equipo->estado !== $request->estado
+            ) {
+                if ($this->tienePrestamosActivos($equipo->id)) {
+
+                    throw ValidationException::withMessages([
+                        'equipo' => 'No se puede cambiar la categoria o el estado de un equipo con prestamos activos.'
+                    ]);
+                }
+            }
+
+            $equipo->update($request->validated());
+        });
 
         return redirect()->route('equipos.index')
             ->with('mensaje', 'Equipo actualizado correctamente.');
@@ -86,7 +107,20 @@ class EquipoController extends Controller
 
     public function destroy(Equipo $equipo)
     {
-        $equipo->delete();
+        DB::transaction(function () use ($equipo) {
+
+            $equipo = Equipo::lockForUpdate()
+                ->findOrFail($equipo->id);
+
+            if ($this->tienePrestamosActivos($equipo->id)) {
+
+                throw ValidationException::withMessages([
+                    'equipo' => 'No se puede eliminar un equipo con prestamos activos.'
+                ]);
+            }
+
+            $equipo->delete();
+        });
 
         return redirect()->route('equipos.index')
             ->with('mensaje', 'Equipo eliminado correctamente.');
@@ -94,22 +128,22 @@ class EquipoController extends Controller
 
     private function obtenerCategorias()
     {
-        if (!Schema::hasTable('categorias')) {
-            return collect();
-        }
-
-        return DB::table('categorias')
-            ->where('eliminado', false)
+        return Categoria::where('eliminado', false)
             ->orderBy('nombre')
             ->get();
     }
 
-    private function validarCategoria($categoriaId)
+    private function tienePrestamosActivos($equipoId)
     {
-        $categorias = $this->obtenerCategorias();
+        return Prestamo::whereIn('estado', [
+            'solicitado',
+            'aprobado',
+            'entregado'
+        ])
+        ->whereHas('detalles', function ($consulta) use ($equipoId) {
 
-        if (!$categorias->contains('id', $categoriaId)) {
-            abort(422, 'La categoria seleccionada no existe.');
-        }
+            $consulta->where('equipo_id', $equipoId);
+
+        })->exists();
     }
 }
