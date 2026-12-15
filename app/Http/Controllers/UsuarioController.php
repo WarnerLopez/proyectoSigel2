@@ -27,7 +27,7 @@ class UsuarioController extends Controller
         }
 
         $usuarios = $consulta->orderBy('id', 'desc')
-            ->paginate(10)
+            ->paginate(request()->attributes->get('por_pagina', 10))
             ->withQueryString();
 
         return view('usuarios.index', compact('usuarios', 'busqueda'));

@@ -24,7 +24,7 @@ class CategoriaController extends Controller
         }
 
         $categorias = $consulta->orderBy('nombre')
-            ->paginate(10)
+            ->paginate(request()->attributes->get('por_pagina', 10))
             ->withQueryString();
 
         return view('categorias.index', compact('categorias', 'busqueda'));

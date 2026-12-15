@@ -1,84 +1,204 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Gestion de usuarios - SIGEL</title>
-</head>
-<body>
 
-    <h1>Gestion de usuarios</h1>
+@extends('layouts.app')
 
-    <a href="{{ route('dashboard') }}">Volver al menu</a>
-    <a href="{{ route('usuarios.create') }}">Crear usuario</a>
+@section('titulo', 'Gestion de usuarios - SIGEL')
 
-    @if(session('mensaje'))
-        <p>{{ session('mensaje') }}</p>
-    @endif
+@section('contenido')
 
-    @foreach($errors->all() as $error)
-        <p>{{ $error }}</p>
-    @endforeach
+<div class="encabezado">
 
-    <form method="GET" action="{{ route('usuarios.index') }}">
-        <input type="text" name="busqueda"
-               value="{{ $busqueda }}"
-               placeholder="Buscar por nombre o correo">
+    <h1>Gestión de usuarios</h1>
 
-        <button type="submit">Buscar</button>
+    <p class="text-muted">
+        Administración de los usuarios del sistema.
+    </p>
 
-        <a href="{{ route('usuarios.index') }}">Limpiar</a>
-    </form>
+</div>
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Correo</th>
-                <th>Rol</th>
-                <th>Categoria</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
+@if (session('mensaje'))
 
-        <tbody>
-            @forelse($usuarios as $usuario)
-                <tr>
-                    <td>{{ $usuario->id }}</td>
-                    <td>{{ $usuario->nombre }}</td>
-                    <td>{{ $usuario->correo }}</td>
-                    <td>{{ $usuario->rol->nombre }}</td>
-                    <td>{{ $usuario->categoria->nombre ?? 'Sin categoria' }}</td>
-                    <td>{{ $usuario->activo ? 'Activo' : 'Inactivo' }}</td>
+    <div class="alert alert-success">
+        {{ session('mensaje') }}
+    </div>
 
-                    <td>
-                        <a href="{{ route('usuarios.edit', $usuario) }}">
-                            Editar
-                        </a>
+@endif
 
-                        @if($usuario->id != auth()->id())
-                            <form method="POST"
-                                  action="{{ route('usuarios.destroy', $usuario) }}"
-                                  onsubmit="return confirm('Desea eliminar este usuario?')">
+@if ($errors->any())
 
-                                @csrf
-                                @method('DELETE')
+    <div class="alert alert-danger">
 
-                                <button type="submit">Eliminar</button>
-                            </form>
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="7">No se encontraron usuarios.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+        <ul class="mb-0">
 
-    {{ $usuarios->links() }}
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
 
-</body>
-</html>
+        </ul>
+
+    </div>
+
+@endif
+
+<div class="mb-3">
+
+    <a href="{{ route('dashboard') }}"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+    <a href="{{ route('usuarios.create') }}"
+       class="btn btn-primary">
+        Crear usuario
+    </a>
+
+</div>
+
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        <form method="GET"
+              action="{{ route('usuarios.index') }}"
+              class="row g-2 mb-4">
+
+            <div class="col-md-5">
+
+                <input type="text"
+                       name="busqueda"
+                       class="form-control"
+                       value="{{ $busqueda }}"
+                       placeholder="Buscar por nombre o correo">
+
+            </div>
+
+            <div class="col-auto">
+
+                <button type="submit" class="btn btn-primary">
+                    Buscar
+                </button>
+
+                <a href="{{ route('usuarios.index') }}"
+                   class="btn btn-outline-secondary">
+                    Limpiar
+                </a>
+
+            </div>
+
+        </form>
+
+        <x-preferencias-paginacion />
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Categoría</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @forelse ($usuarios as $usuario)
+
+                        <tr>
+
+                            <td>{{ $usuario->id }}</td>
+
+                            <td>{{ $usuario->nombre }}</td>
+
+                            <td>{{ $usuario->correo }}</td>
+
+                            <td>{{ ucfirst($usuario->rol->nombre) }}</td>
+
+                            <td>
+                                {{ $usuario->categoria->nombre ?? 'Sin categoría' }}
+                            </td>
+
+                            <td>
+
+                                @if ($usuario->activo)
+
+                                    <span class="badge bg-success">
+                                        Activo
+                                    </span>
+
+                                @else
+
+                                    <span class="badge bg-danger">
+                                        Inactivo
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <a href="{{ route('usuarios.edit', $usuario) }}"
+                                       class="btn btn-warning btn-sm">
+                                        Editar
+                                    </a>
+
+                                    @if ($usuario->id != auth()->id())
+
+                                        <form method="POST"
+                                              action="{{ route('usuarios.destroy', $usuario) }}"
+                                              onsubmit="return confirm('¿Desea eliminar este usuario?')">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Eliminar
+                                            </button>
+
+                                        </form>
+
+                                    @endif
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                No se encontraron usuarios.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="text-muted">
+            Total de usuarios: {{ $usuarios->total() }}
+        </p>
+
+        {{ $usuarios->links('pagination::bootstrap-5') }}
+
+    </div>
+
+</div>
+
+@endsection

@@ -1,0 +1,95 @@
+
+body {
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+    color: #333;
+}
+
+.navbar {
+    background-color: #212529;
+}
+
+.navbar-brand {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.contenido {
+    padding-top: 30px;
+    padding-bottom: 30px;
+}
+
+.encabezado {
+    margin-bottom: 25px;
+}
+
+.encabezado h1 {
+    color: #343a40;
+    font-size: 28px;
+}
+
+.card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+}
+
+.tarjeta-menu {
+    height: 100%;
+}
+
+.tarjeta-menu h4 {
+    color: #0d6efd;
+    font-size: 21px;
+}
+
+.tarjeta-menu p {
+    color: #6c757d;
+    font-size: 15px;
+}
+
+.login-contenedor {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-caja {
+    width: 100%;
+    max-width: 400px;
+    background-color: white;
+    padding: 30px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+}
+
+.login-caja h1 {
+    text-align: center;
+    color: #0d6efd;
+    font-weight: bold;
+}
+
+.login-caja h2 {
+    text-align: center;
+    font-size: 22px;
+}
+
+.table {
+    background-color: white;
+}
+
+.table th {
+    vertical-align: middle;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.pie-pagina {
+    text-align: center;
+    color: #6c757d;
+    font-size: 13px;
+    padding: 20px;
+}

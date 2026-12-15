@@ -1,78 +1,160 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Gestion de categorias - SIGEL</title>
-</head>
-<body>
 
-    <h1>Gestion de categorias</h1>
+@extends('layouts.app')
 
-    <a href="{{ route('dashboard') }}">Volver al menu</a>
-    <a href="{{ route('categorias.create') }}">Crear categoria</a>
+@section('titulo', 'Gestion de categorias - SIGEL')
 
-    @if(session('mensaje'))
-        <p>{{ session('mensaje') }}</p>
-    @endif
+@section('contenido')
 
-    @foreach($errors->all() as $error)
-        <p>{{ $error }}</p>
-    @endforeach
+<div class="encabezado">
+    <h1>Gestión de categorías</h1>
+    <p class="text-muted">
+        Administración de las categorías de equipos.
+    </p>
+</div>
 
-    <form method="GET" action="{{ route('categorias.index') }}">
+@if (session('mensaje'))
+    <div class="alert alert-success">
+        {{ session('mensaje') }}
+    </div>
+@endif
 
-        <input type="text" name="busqueda"
-               value="{{ $busqueda }}"
-               placeholder="Buscar categoria">
+@if ($errors->any())
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 
-        <button type="submit">Buscar</button>
+<div class="mb-3">
 
-        <a href="{{ route('categorias.index') }}">Limpiar</a>
+    <a href="{{ route('dashboard') }}"
+       class="btn btn-secondary">
+        Regresar
+    </a>
 
-    </form>
+    <a href="{{ route('categorias.create') }}"
+       class="btn btn-primary">
+        Crear categoría
+    </a>
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Dias maximos de prestamo</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
+</div>
 
-        <tbody>
-            @forelse($categorias as $categoria)
-                <tr>
-                    <td>{{ $categoria->id }}</td>
-                    <td>{{ $categoria->nombre }}</td>
-                    <td>{{ $categoria->dias_max_prestamo }}</td>
+<div class="card shadow-sm">
 
-                    <td>
-                        <a href="{{ route('categorias.edit', $categoria) }}">
-                            Editar
-                        </a>
+    <div class="card-body">
 
-                        <form method="POST"
-                              action="{{ route('categorias.destroy', $categoria) }}"
-                              onsubmit="return confirm('Desea eliminar esta categoria?')">
+        <form method="GET"
+              action="{{ route('categorias.index') }}"
+              class="row g-2 mb-4">
 
-                            @csrf
-                            @method('DELETE')
+            <div class="col-md-5">
 
-                            <button type="submit">Eliminar</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="4">No se encontraron categorias.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+                <input type="text"
+                       name="busqueda"
+                       class="form-control"
+                       value="{{ $busqueda }}"
+                       placeholder="Buscar categoría">
 
-    {{ $categorias->links() }}
+            </div>
 
-</body>
-</html>
+            <div class="col-auto">
+
+                <button type="submit" class="btn btn-primary">
+                    Buscar
+                </button>
+
+                <a href="{{ route('categorias.index') }}"
+                   class="btn btn-outline-secondary">
+                    Limpiar
+                </a>
+
+            </div>
+
+        </form>
+
+        <x-preferencias-paginacion />
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Días máximos de préstamo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @forelse ($categorias as $categoria)
+
+                        <tr>
+
+                            <td>{{ $categoria->id }}</td>
+
+                            <td>{{ $categoria->nombre }}</td>
+
+                            <td>{{ $categoria->dias_max_prestamo }}</td>
+
+                            <td>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <a href="{{ route('categorias.edit', $categoria) }}"
+                                       class="btn btn-warning btn-sm">
+                                        Editar
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{{ route('categorias.destroy', $categoria) }}"
+                                          onsubmit="return confirm('¿Desea eliminar esta categoría?')">
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                            Eliminar
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="4" class="text-center">
+                                No se encontraron categorías.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="text-muted">
+            Total de categorías: {{ $categorias->total() }}
+        </p>
+
+        {{ $categorias->links('pagination::bootstrap-5') }}
+
+    </div>
+
+</div>
+
+@endsection

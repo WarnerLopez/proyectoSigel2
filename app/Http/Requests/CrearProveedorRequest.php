@@ -8,7 +8,7 @@ class CrearProveedorRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('gestionar-proveedores');
     }
 
     public function rules(): array

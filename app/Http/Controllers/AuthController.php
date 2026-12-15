@@ -21,7 +21,10 @@ class AuthController extends Controller
             'password' => 'required|string'
         ]);
 
-        $clave = Str::lower($credenciales['correo']) . '|' . $request->ip();
+        $recordarme = $request->boolean('recordarme');
+
+        $clave = Str::lower($credenciales['correo'])
+            . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($clave, 5)) {
 
@@ -33,7 +36,9 @@ class AuthController extends Controller
         $credenciales['activo'] = true;
         $credenciales['eliminado'] = false;
 
-        if (Auth::attempt($credenciales)) {
+        Auth::guard('web')->setRememberDuration(43200);
+
+        if (Auth::attempt($credenciales, $recordarme)) {
 
             RateLimiter::clear($clave);
 

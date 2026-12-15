@@ -1,84 +1,210 @@
-<!DOCTYPE html>
-<head>
-    <meta charset="UTF-8">
-    <title>Equipos - SIGEL</title>
-</head>
-<body>
 
-    <h1>Gestion de equipos</h1>
+@extends('layouts.app')
 
-    @if (session('mensaje'))
-        <p style="color: green;">
-            {{ session('mensaje') }}
-        </p>
-    @endif
+@section('titulo', 'Equipos - SIGEL')
 
-    <a href="{{ route('equipos.create') }}">
-        Registrar equipo
+@section('contenido')
+
+<div class="encabezado">
+
+    <h1>Gestión de equipos</h1>
+
+    <p class="text-muted">
+        Consulta y administración de equipos registrados.
+    </p>
+
+</div>
+
+@if (session('mensaje'))
+
+    <div class="alert alert-success">
+        {{ session('mensaje') }}
+    </div>
+
+@endif
+
+@if ($errors->any())
+
+    <div class="alert alert-danger">
+
+        <ul class="mb-0">
+
+            @foreach ($errors->all() as $error)
+
+                <li>{{ $error }}</li>
+
+            @endforeach
+
+        </ul>
+
+    </div>
+
+@endif
+
+<div class="mb-3">
+
+    <a href="{{ route('dashboard') }}"
+       class="btn btn-secondary">
+
+        Regresar
+
     </a>
 
-    <br><br>
+    @can('gestionar-equipos')
 
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Codigo</th>
-                <th>Nombre</th>
-                <th>Categoria</th>
-                <th>Estado</th>
-                <th>Version</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
+        <a href="{{ route('equipos.create') }}"
+           class="btn btn-primary">
 
-        <tbody>
-            @forelse ($equipos as $equipo)
-                <tr>
-                    <td>{{ $equipo->id }}</td>
-                    <td>{{ $equipo->codigo }}</td>
-                    <td>{{ $equipo->nombre }}</td>
-                    <td>{{ $equipo->categoria_id }}</td>
-                    <td>{{ $equipo->estado }}</td>
-                    <td>{{ $equipo->version }}</td>
+            Registrar equipo
 
-                    <td>
-                        <a href="{{ route('equipos.show', $equipo->id) }}">
-                            Ver
-                        </a>
+        </a>
 
-                        <a href="{{ route('equipos.edit', $equipo->id) }}">
-                            Editar
-                        </a>
+    @endcan
 
-                        <form action="{{ route('equipos.destroy', $equipo->id) }}"
-                              method="POST"
-                              style="display: inline;">
+</div>
 
-                            @csrf
-                            @method('DELETE')
+<div class="card shadow-sm">
 
-                            <button type="submit"
-                                onclick="return confirm('Desea eliminar este equipo?')">
-                                Eliminar
-                            </button>
+    <div class="card-body">
 
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="7">
-                        No hay equipos registrados.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+        <x-preferencias-paginacion />
 
-    <br>
 
-    {{ $equipos->links() }}
+            <table class="table table-bordered table-striped table-hover">
 
-</body>
-</html>
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Estado</th>
+                        <th>Versión</th>
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @forelse ($equipos as $equipo)
+
+                        <tr>
+
+                            <td>{{ $equipo->id }}</td>
+
+                            <td>{{ $equipo->codigo }}</td>
+
+                            <td>{{ $equipo->nombre }}</td>
+
+                            <td>
+                                {{ $equipo->categoria->nombre ?? 'Sin categoría' }}
+                            </td>
+
+                            <td>
+
+                                @if ($equipo->estado === 'disponible')
+
+                                    <span class="badge bg-success">
+                                        Disponible
+                                    </span>
+
+                                @elseif ($equipo->estado === 'mantenimiento')
+
+                                    <span class="badge bg-warning text-dark">
+                                        Mantenimiento
+                                    </span>
+
+                                @else
+
+                                    <span class="badge bg-danger">
+                                        {{ ucfirst(str_replace('_', ' ', $equipo->estado)) }}
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                            <td>{{ $equipo->version }}</td>
+
+                            <td>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <a href="{{ route('equipos.show', $equipo->id) }}"
+                                       class="btn btn-info btn-sm">
+
+                                        Ver
+
+                                    </a>
+
+                                    @can('gestionar-equipos')
+
+                                        <a href="{{ route('equipos.edit', $equipo->id) }}"
+                                           class="btn btn-warning btn-sm">
+
+                                            Editar
+
+                                        </a>
+
+                                        <form action="{{ route('equipos.destroy', $equipo->id) }}"
+                                              method="POST">
+
+                                            @csrf
+
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('¿Desea eliminar este equipo?')">
+
+                                                Eliminar
+
+                                            </button>
+
+                                        </form>
+
+                                    @endcan
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+
+                            <td colspan="7" class="text-center">
+
+                                No hay equipos registrados.
+
+                            </td>
+
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="text-muted">
+
+            Total de equipos: {{ $equipos->total() }}
+
+        </p>
+
+        {{ $equipos->links('pagination::bootstrap-5') }}
+
+    </div>
+
+</div>
+
+@endsection
