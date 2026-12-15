@@ -46,23 +46,27 @@
     @endcan
 
     @can('gestionar-prestamos')
-        @if (Route::has('prestamos.index'))
-            <p>
-                <a href="{{ route('prestamos.index') }}">
-                    Gestion de prestamos
-                </a>
-            </p>
-        @endif
+        <p>
+            <a href="{{ route('prestamos.index') }}">
+                Gestion de prestamos
+            </a>
+        </p>
     @endcan
 
     @can('gestionar-devoluciones')
-        @if (Route::has('devoluciones.index'))
-            <p>
-                <a href="{{ route('devoluciones.index') }}">
-                    Gestion de devoluciones
-                </a>
-            </p>
-        @endif
+        <p>
+            <a href="{{ route('devoluciones.index') }}">
+                Gestion de devoluciones
+            </a>
+        </p>
+    @endcan
+
+    @can('consultar-equipos')
+        <p>
+            <a href="{{ route('calendario.index') }}">
+                Calendario de disponibilidad
+            </a>
+        </p>
     @endcan
 
     @can('consultar-reporte-reservas')
