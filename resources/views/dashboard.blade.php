@@ -1,30 +1,84 @@
 <!DOCTYPE html>
-<html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>Dashboard - SIGEL</title>
 </head>
 <body>
-    @can('gestionar-usuarios')
-        <a href="{{ route('usuarios.index') }}">
-            Gestion de usuarios
-        </a>
-    @endcan
-    @can('gestionar-categorias')
-        <a href="{{ route('categorias.index') }}">
-            Gestion de categorias
-        </a>
-    @endcan
+
     <h1>Panel principal de SIGEL</h1>
 
     <p>Bienvenido, {{ auth()->user()->nombre }}</p>
 
     <p>Rol: {{ auth()->user()->rol->nombre }}</p>
 
+    <h2>Menu principal</h2>
+
+    @can('gestionar-usuarios')
+        <p>
+            <a href="{{ route('usuarios.index') }}">
+                Gestion de usuarios
+            </a>
+        </p>
+    @endcan
+
+    @can('gestionar-categorias')
+        <p>
+            <a href="{{ route('categorias.index') }}">
+                Gestion de categorias
+            </a>
+        </p>
+    @endcan
+
+    @can('consultar-equipos')
+        <p>
+            <a href="{{ route('equipos.index') }}">
+                Gestion de equipos
+            </a>
+        </p>
+    @endcan
+
+    @can('gestionar-proveedores')
+        <p>
+            <a href="{{ route('proveedores.index') }}">
+                Gestion de proveedores
+            </a>
+        </p>
+    @endcan
+
+    @can('gestionar-prestamos')
+        @if (Route::has('prestamos.index'))
+            <p>
+                <a href="{{ route('prestamos.index') }}">
+                    Gestion de prestamos
+                </a>
+            </p>
+        @endif
+    @endcan
+
+    @can('gestionar-devoluciones')
+        @if (Route::has('devoluciones.index'))
+            <p>
+                <a href="{{ route('devoluciones.index') }}">
+                    Gestion de devoluciones
+                </a>
+            </p>
+        @endif
+    @endcan
+
+    @can('consultar-reporte-reservas')
+        <p>
+            <a href="{{ route('reportes.reservas') }}">
+                Reporte de reservas por usuario
+            </a>
+        </p>
+    @endcan
+
+    <br>
+
     <form action="{{ route('logout') }}" method="POST">
         @csrf
 
-        <button type="submit">Cerrar sesión</button>
+        <button type="submit">Cerrar sesion</button>
     </form>
 
 </body>

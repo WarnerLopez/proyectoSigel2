@@ -1,11 +1,29 @@
 <!DOCTYPE html>
-<html lang="es">
 <head>
+    <meta charset="UTF-8">
     <title>Devoluciones - SIGEL</title>
 </head>
 <body>
 
     <h1>Devoluciones de prestamos</h1>
+
+    <a href="{{ route('dashboard') }}">Regresar</a>
+
+    <br><br>
+
+    @if (session('mensaje'))
+        <p style="color: green;">
+            {{ session('mensaje') }}
+        </p>
+    @endif
+
+    @if ($errors->any())
+        <ul style="color: red;">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    @endif
 
     <table border="1" cellpadding="8">
 
@@ -26,7 +44,7 @@
 
                 <tr>
                     <td>{{ $prestamo->id }}</td>
-                    <td>{{ $prestamo->usuario_id }}</td>
+                    <td>{{ $prestamo->usuario->nombre ?? 'Sin usuario' }}</td>
                     <td>{{ $prestamo->fecha_inicio }}</td>
                     <td>{{ $prestamo->fecha_fin_prevista }}</td>
                     <td>{{ $prestamo->estado }}</td>

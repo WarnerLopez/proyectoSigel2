@@ -23,7 +23,7 @@
 
     <p>ID: {{ $prestamo->id }}</p>
 
-    <p>Usuario: {{ $prestamo->usuario_id }}</p>
+    <p>Usuario: {{ $prestamo->usuario->nombre ?? 'Sin usuario' }}</p>
 
     <p>Fecha de inicio: {{ $prestamo->fecha_inicio }}</p>
 
