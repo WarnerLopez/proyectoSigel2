@@ -7,6 +7,7 @@ use App\Models\EquipoImagen;
 use App\Http\Requests\GuardarEquipoImagenRequest;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class EquipoImagenController extends Controller
 {
@@ -61,13 +62,37 @@ class EquipoImagenController extends Controller
             abort(404);
         }
 
+        $usuario = Auth::user();
+
+        if ($usuario->rol->nombre === 'operador') {
+
+            if (!$usuario->categoria || $usuario->categoria->eliminado) {
+                abort(403, 'No tiene una categoria valida asignada.');
+            }
+
+            if ($equipo->categoria_id != $usuario->categoria_id) {
+                abort(403, 'No tiene permiso para consultar esta imagen.');
+            }
+        }
+
         $ruta = 'equipment_images/' . $imagen->nombre_archivo;
 
         if (!Storage::disk('local')->exists($ruta)) {
             abort(404);
         }
 
-        return Storage::disk('local')->response($ruta);
+        $contenido = Storage::disk('local')->get($ruta);
+        $tipo = Storage::disk('local')->mimeType($ruta);
+
+        if ($contenido === null || $contenido === '') {
+            abort(404);
+        }
+
+        return response($contenido, 200, [
+            'Content-Type' => $tipo,
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff'
+        ]);
     }
 
     public function destroy(EquipoImagen $imagen)
@@ -80,11 +105,18 @@ class EquipoImagenController extends Controller
 
         $ruta = 'equipment_images/' . $imagen->nombre_archivo;
 
-        $imagen->delete();
+        DB::transaction(function () use ($imagen) {
+            $imagen->delete();
+        });
 
         if (!Storage::disk('local')->delete($ruta)) {
+
+            report(new \RuntimeException(
+                'No se pudo eliminar el archivo: ' . $ruta
+            ));
+
             return redirect()->route('equipos.show', $equipo->id)
-                ->withErrors(['imagenes' => 'No se pudo eliminar el archivo almacenado.']);
+                ->withErrors(['imagenes' => 'Se elimino el registro, pero no el archivo almacenado.']);
         }
 
         return redirect()->route('equipos.show', $equipo->id)

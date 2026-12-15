@@ -1,6 +1,4 @@
-
 <!DOCTYPE html>
-<html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>Detalle del equipo - SIGEL</title>
@@ -29,7 +27,7 @@
 
     <p>Nombre: {{ $equipo->nombre }}</p>
 
-    <p>Categoria: {{ $equipo->categoria_id }}</p>
+    <p>Categoria: {{ $equipo->categoria->nombre ?? 'Sin categoria' }}</p>
 
     <p>Estado: {{ $equipo->estado }}</p>
 
@@ -39,15 +37,15 @@
 
     <h2>Imagenes del equipo</h2>
 
-    @if (Route::has('imagenes.show'))
+    @forelse ($equipo->imagenes as $imagen)
 
-        @forelse ($equipo->imagenes as $imagen)
+        <img src="{{ route('imagenes.show', $imagen->id) }}"
+             width="200"
+             alt="Imagen del equipo">
 
-            <img src="{{ route('imagenes.show', $imagen->id) }}"
-                 width="200"
-                 alt="Imagen del equipo">
+        <br><br>
 
-            <br><br>
+        @can('gestionar-imagenes-equipos')
 
             <form action="{{ route('imagenes.destroy', $imagen->id) }}"
                   method="POST">
@@ -62,13 +60,17 @@
 
             </form>
 
-            <br>
+        @endcan
 
-        @empty
+        <br>
 
-            <p>No hay imagenes registradas.</p>
+    @empty
 
-        @endforelse
+        <p>No hay imagenes registradas.</p>
+
+    @endforelse
+
+    @can('gestionar-imagenes-equipos')
 
         <h2>Agregar imagenes</h2>
 
@@ -90,17 +92,17 @@
 
         </form>
 
-    @else
-
-        <p>Gestion de imagenes pendiente de habilitar.</p>
-
-    @endif
+    @endcan
 
     <hr>
 
-    <a href="{{ route('equipos.edit', $equipo->id) }}">
-        Editar equipo
-    </a>
+    @can('gestionar-equipos')
+
+        <a href="{{ route('equipos.edit', $equipo->id) }}">
+            Editar equipo
+        </a>
+
+    @endcan
 
     <a href="{{ route('equipos.index') }}">
         Regresar
