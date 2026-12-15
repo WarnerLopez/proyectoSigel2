@@ -258,4 +258,36 @@
 
 @endcan
 
+
+<div class="card shadow-sm mt-4">
+
+    <div class="card-header">
+        <strong>Equipos consultados recientemente</strong>
+    </div>
+
+    <div class="card-body">
+
+        @forelse ($equiposRecientes as $reciente)
+
+            <a href="{{ route('equipos.show', $reciente->id) }}"
+               class="btn btn-outline-primary btn-sm m-1">
+
+                {{ $reciente->codigo }} -
+                {{ $reciente->nombre }}
+
+            </a>
+
+        @empty
+
+            <p class="text-muted">
+                No hay equipos recientes.
+            </p>
+
+        @endforelse
+
+    </div>
+
+</div>
+
+
 @endsection

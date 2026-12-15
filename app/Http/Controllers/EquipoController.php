@@ -9,6 +9,7 @@ use App\Http\Requests\CrearEquipoRequest;
 use App\Http\Requests\EditarEquipoRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Validation\ValidationException;
 
 class EquipoController extends Controller
@@ -69,7 +70,54 @@ class EquipoController extends Controller
 
         $equipo->load(['categoria', 'imagenes']);
 
-        return view('equipos.detalle', compact('equipo'));
+        $recientes = json_decode(
+            request()->cookie('equipos_recientes', '[]'),
+            true
+        );
+
+        if (!is_array($recientes)) {
+            $recientes = [];
+        }
+
+        $recientes = array_filter($recientes, function ($id) use ($equipo) {
+
+            return is_int($id) && $id > 0 && $id != $equipo->id;
+
+        });
+
+        array_unshift($recientes, (int) $equipo->id);
+
+        $recientes = array_slice(array_unique($recientes), 0, 5);
+
+        $consulta = Equipo::whereIn('id', $recientes);
+
+        if ($usuario->rol->nombre === 'operador') {
+
+            $consulta->where('categoria_id', $usuario->categoria_id);
+        }
+
+        $equiposRecientes = $consulta->get()
+            ->sortBy(function ($item) use ($recientes) {
+
+                return array_search($item->id, $recientes);
+            });
+
+        Cookie::queue(
+            'equipos_recientes',
+            json_encode($equiposRecientes->pluck('id')->values()->all()),
+            43200,
+            '/',
+            null,
+            config('session.secure'),
+            true,
+            false,
+            'lax'
+        );
+
+        return view('equipos.detalle', compact(
+            'equipo',
+            'equiposRecientes'
+        ));
     }
 
     public function edit(Equipo $equipo)
