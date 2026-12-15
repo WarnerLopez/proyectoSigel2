@@ -35,9 +35,14 @@ class PrestamoController extends Controller
         return view('prestamos.index', compact('prestamos'));
     }
 
-    public function create(Request $request)
+   public function create(Request $request)
     {
         $usuario = $request->user();
+
+        $datos = $request->validate([
+            'equipo_id' => 'nullable|integer|exists:equipos,id',
+            'fecha' => 'nullable|date_format:Y-m-d'
+        ]);
 
         $consulta = Equipo::with('categoria')
             ->where('estado', 'disponible')
@@ -56,7 +61,24 @@ class PrestamoController extends Controller
 
         $equipos = $consulta->orderBy('nombre')->get();
 
-        return view('prestamos.crear', compact('equipos'));
+        $equipoSeleccionado = $datos['equipo_id'] ?? null;
+
+        if ($equipoSeleccionado !== null) {
+
+            if (!$equipos->contains('id', $equipoSeleccionado)) {
+                abort(403);
+            }
+        }
+
+        $fechaInicio = isset($datos['fecha'])
+            ? $datos['fecha'] . 'T08:00'
+            : '';
+
+        return view('prestamos.crear', compact(
+            'equipos',
+            'equipoSeleccionado',
+            'fechaInicio'
+        ));
     }
 
     public function store(

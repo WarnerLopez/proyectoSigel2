@@ -10,6 +10,10 @@
 
     <a href="{{ route('prestamos.index') }}">Volver a préstamos</a>
 
+    |
+
+    <a href="{{ route('calendario.index') }}">Volver al calendario</a>
+
     @if($errors->any())
         <ul>
             @foreach($errors->all() as $error)
@@ -26,7 +30,7 @@
             <input type="datetime-local"
                    id="fecha_inicio"
                    name="fecha_inicio"
-                   value="{{ old('fecha_inicio') }}"
+                   value="{{ old('fecha_inicio', $fechaInicio) }}"
                    required>
         </p>
 
@@ -47,7 +51,15 @@
                     <input type="checkbox"
                            name="equipos[]"
                            value="{{ $equipo->id }}"
-                           @checked(in_array($equipo->id, (array) old('equipos', [])))>
+                           @checked(in_array(
+                               $equipo->id,
+                               (array) old(
+                                   'equipos',
+                                   session()->hasOldInput()
+                                       ? []
+                                       : [$equipoSeleccionado]
+                               )
+                           ))>
 
                     {{ $equipo->codigo }} -
                     {{ $equipo->nombre }} -
